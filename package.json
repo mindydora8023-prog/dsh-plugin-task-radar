@@ -1,0 +1,57 @@
+{
+  "name": "dsh-plugin-task-radar",
+  "version": "0.4.0",
+  "private": true,
+  "type": "module",
+  "description": "任务雷达：任务结束时页内可点卡片打开会话，Windows Toast 到点消失，可设静默时段；新增通用 webhook 推送，浏览器系统通知默认关闭以免重复弹窗",
+  "main": "lib/index.js",
+  "exports": {
+    ".": {
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "default": "./lib/client.js"
+    },
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "README.md",
+    "locale",
+    "icon.svg",
+    "assets",
+    "tools/build-icons.mjs",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "licenses"
+  ],
+  "icon": "./icon.svg",
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-workspace"
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node --check lib/index.js && node --check lib/client.js && node --check lib/locales.js && node --check lib/config.js && node --check lib/config-file.js && node --check lib/fetch-handler.js && node --check lib/toast.js && node --check lib/webhook.js && node --check lib/lifecycle.js && node --check lib/routes.js && node --check lib/state-dir.js && node --check lib/json-store.js && node --check lib/http-utils.js",
+    "test": "node --test --test-timeout=20000 test/*.test.mjs",
+    "check:icons": "node tools/build-icons.mjs --check"
+  },
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.2.2-rc.3 <0.3.0-0"
+  },
+  "license": "MIT"
+}
