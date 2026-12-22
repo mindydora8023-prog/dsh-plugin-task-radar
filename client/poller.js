@@ -210,10 +210,11 @@ export async function tick() {
       const eventAllowed = !seed && cfg.enabled !== false && !(cfg.events && cfg.events[entry.kind] === false);
       if (eventAllowed && (watcher.system || pageOn)) {
         const pageKey = sequenced ? ('seq:' + entry.sequence) : ('raw:' + identity);
+        const alreadyNotedOnPage = pageOn && watcher.pageSeen.has(pageKey);
         let notedHidden = false;
         // Deliver the in-page card independently of Web Locks / system Notification
         // so a blocked or failing OS notification never suppresses the in-page card.
-        if (pageOn && !watcher.pageSeen.has(pageKey)) {
+        if (pageOn && !alreadyNotedOnPage) {
           recordPageSeen(pageKey);
           pushNotice(entry);
           noteHidden(entry.kind);
@@ -229,7 +230,7 @@ export async function tick() {
           }
           if (!current()) return;
           if (!consumed) break;
-          if (!notedHidden) noteHidden(entry.kind);
+          if (!notedHidden && !alreadyNotedOnPage) noteHidden(entry.kind);
         }
       }
       if (sequenced) watcher.lastSequence = entry.sequence;

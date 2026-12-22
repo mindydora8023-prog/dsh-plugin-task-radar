@@ -71,9 +71,10 @@ export function Row(props) {
   return h('div', {
     style: {
       display: 'flex',
+      flexWrap: 'wrap',
       alignItems: 'center',
       justifyContent: 'space-between',
-      gap: '14px',
+      gap: '8px 14px',
       padding: props.tight ? '6px 0' : '10px 0',
       borderTop: props.first ? 'none' : '1px solid ' + C.cardBorder,
     },
@@ -152,7 +153,9 @@ export function NumInput(props) {
       }
     },
     style: {
+      boxSizing: 'border-box',
       width: '92px',
+      maxWidth: '100%',
       padding: '5px 8px',
       borderRadius: '8px',
       border: '1px solid ' + C.border,
@@ -173,7 +176,9 @@ export function TextInput(props) {
     placeholder: props.placeholder || '',
     onChange: (e) => props.onChange(e.target.value),
     style: {
-      width: '200px',
+      boxSizing: 'border-box',
+      width: 'min(200px, 100%)',
+      maxWidth: '100%',
       padding: '5px 8px',
       borderRadius: '8px',
       border: '1px solid ' + (props.invalid ? C.danger : C.border),
@@ -453,6 +458,8 @@ export function NoticeStack(props) {
   if (items.length === 0) return null;
   const dismissLabel = textKey(props && props.t, 'notice.dismiss');
   return h('div', {
+    role: 'status',
+    'aria-live': 'polite',
     style: {
       position: 'fixed',
       right: '16px',
@@ -466,20 +473,31 @@ export function NoticeStack(props) {
   }, items.map((item) => h('div', {
     key: item.id,
     style: {
+      boxSizing: 'border-box',
       background: C.card,
       color: C.text,
       border: '1px solid ' + C.cardBorder,
       borderRadius: '12px',
       padding: '10px 12px',
+      overflowWrap: 'anywhere',
     },
   },
     h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: '8px', alignItems: 'center' } },
-      h('strong', { style: { fontSize: '13px' } }, item.title),
+      h('strong', { style: { fontSize: '13px', minWidth: 0, overflowWrap: 'anywhere' } }, item.title),
       h('button', {
         type: 'button',
         'aria-label': dismissLabel,
         onClick: () => dismissNotice(item.id),
-        style: { border: 0, background: 'transparent', color: C.muted, cursor: 'pointer', fontSize: '16px' },
+        style: {
+          flex: '0 0 auto',
+          border: 0,
+          background: 'transparent',
+          color: C.muted,
+          cursor: 'pointer',
+          fontSize: '16px',
+          lineHeight: 1,
+          padding: '4px 8px',
+        },
       }, '\u00d7'),
     ),
     h('button', {
@@ -495,10 +513,11 @@ export function NoticeStack(props) {
         cursor: 'pointer',
         padding: '4px 0 0',
         fontSize: '12.5px',
+        overflowWrap: 'anywhere',
       },
     },
       item.body,
-      item.location ? h('div', { style: { color: C.faint, marginTop: '4px' } }, item.location) : null,
+      item.location ? h('div', { style: { color: C.faint, marginTop: '4px', overflowWrap: 'anywhere' } }, item.location) : null,
     ),
   )));
 }

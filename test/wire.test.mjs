@@ -97,21 +97,25 @@ test('finished lifecycle dispatches the injected Toast sender and browser journa
   assert.equal(h.debug.length, 1);
 });
 
-test('question waiting fires during running, and matching result clears stale question state', (t) => {
-  const h = harness(t);
-  h.event('turn/start');
-  h.status('running');
-  h.event('tool/call', { name: 'ask_user_question', callId: 'q1', arguments: JSON.stringify({ questions: [{ question: 'Pick one?' }] }) });
-  assert.equal(h.sends.length, 1);
-  assert.match(h.sends[0].payload.title, /Waiting for you/);
-  assert.match(h.sends[0].payload.body, /Pick one\?/);
-  h.event('tool/result', { message: { role: 'tool', toolCallId: 'other', source: { kind: 'tool', callId: 'other' }, content: [] } });
-  h.event('tool/result', { message: { role: 'tool', toolCallId: 'q1', source: { kind: 'tool', callId: 'q1' }, content: [] } });
-  h.advance(5000);
-  h.handlers.get('agent/disposed')({ agent: { id: 's1', session: h.session } });
-  assert.equal(h.sends.length, 2);
-  assert.equal(h.sends[1].payload.body.includes('Pick one?'), false);
-});
+for (const [field, resultId] of [
+  ['toolCallId', { toolCallId: 'q1' }],
+  ['source.callId', { source: { kind: 'tool', callId: 'q1' } }],
+]) {
+  test(`question waiting fires during running and a matching ${field} clears it`, (t) => {
+    const h = harness(t);
+    h.event('turn/start');
+    h.status('running');
+    h.event('tool/call', { name: 'ask_user_question', callId: 'q1', arguments: JSON.stringify({ questions: [{ question: 'Pick one?' }] }) });
+    assert.equal(h.sends.length, 1);
+    assert.match(h.sends[0].payload.title, /Waiting for you/);
+    assert.match(h.sends[0].payload.body, /Pick one\?/);
+    h.event('tool/result', { message: { role: 'tool', ...resultId, content: [] } });
+    h.advance(5000);
+    h.handlers.get('agent/disposed')({ agent: { id: 's1', session: h.session } });
+    assert.equal(h.sends.length, 2);
+    assert.doesNotMatch(h.sends[1].payload.body, /Pick one\?/);
+  });
+}
 
 test('cooldown suppresses repeated kind per session and permits later notifications', async (t) => {
   const h = harness(t, { cooldownMs: 4000 });
@@ -177,12 +181,15 @@ test('disabling host Toast keeps the independent browser journal', async (t) => 
 });
 
 test('turn end maps aborted and error reasons, while inactive idle transitions stay silent', async (t) => {
-  const h = harness(t);
+  const h = harness(t, { cooldownMs: 0 });
   h.status('running');
   h.status('idle');
   assert.equal(h.sends.length, 0);
   h.finish(h.session, 'aborted');
   h.finish(h.session, 'error');
+  h.status('running');
+  h.status('idle');
+  assert.equal(h.sends.length, 2);
   assert.deepEqual((await h.journal()).map((entry) => entry.kind), ['aborted', 'error']);
 });
 

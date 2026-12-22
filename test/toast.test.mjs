@@ -11,7 +11,8 @@ function harness(overrides = {}) {
   const child = new EventEmitter();
   const environment = { WINDIR: 'C:/Windows', PATH: 'fixture-path', USER: 'fixture-user',
     EXAMPLE_API_KEY: 'private-key', example_secret: 'private-secret', EXAMPLE_TOKEN: 'private-token',
-    PASSWORD: 'private-password', TR_TITLE: 'inherited-title' };
+    PASSWORD: 'private-password', SESSION_COOKIE: 'private-cookie', OAUTH_CREDENTIAL: 'private-cred',
+    TR_TITLE: 'inherited-title' };
   const sender = createToastSender({ platform: 'win32', environment: () => environment,
     fileExists: () => true,
     spawnProcess: (...args) => { launches.push(args); return child; }, ...overrides });
@@ -41,7 +42,7 @@ test('toast sender uses UTF-16LE EncodedCommand and passes only data through env
   assert.equal(options.env.TR_DURATION, '8');
   assert.match(script, /ExpirationTime/);
   assert.equal(options.env.PATH, 'fixture-path');
-  for (const key of ['EXAMPLE_API_KEY', 'example_secret', 'EXAMPLE_TOKEN', 'PASSWORD']) {
+  for (const key of ['EXAMPLE_API_KEY', 'example_secret', 'EXAMPLE_TOKEN', 'PASSWORD', 'SESSION_COOKIE', 'OAUTH_CREDENTIAL']) {
     assert.equal(Object.hasOwn(options.env, key), false, key);
   }
   assert.equal(h.environment.TR_TITLE, 'inherited-title', 'parent env is unchanged');

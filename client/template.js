@@ -98,13 +98,17 @@ window.__ModuleLoader__.load({
       // Browsers only show the notification permission prompt inside a user
       // gesture; ask on the first click/keypress when the channel is on.
       try {
+        let requesting = false;
         const tryGrant = () => {
           if (typeof Notification === 'undefined' || Notification.permission !== 'default') {
             document.removeEventListener('pointerdown', tryGrant);
             document.removeEventListener('keydown', tryGrant);
             return;
           }
-          if (watcher.system === true) { void requestSystemPermission(); }
+          if (watcher.system === true && !requesting) {
+            requesting = true;
+            void requestSystemPermission().finally(() => { requesting = false; });
+          }
         };
         document.addEventListener('pointerdown', tryGrant);
         document.addEventListener('keydown', tryGrant);

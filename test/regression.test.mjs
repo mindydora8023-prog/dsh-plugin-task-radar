@@ -270,12 +270,13 @@ test('in-page cards still appear when system notification fails and do not dupli
   assert.equal(h.notes.length, 0);
   assert.equal(h.mod.__internals.watcher.lastSequence, 0);
 
-  // Poll 2 recovers system notification; page card must NOT be duplicated!
+  // Poll 2 recovers system notification; page card and hidden tab title count must NOT duplicate!
   h.setFailNotify(false);
   await h.mod.__internals.tick();
   assert.equal(h.mod.__internals.notices.length, 1);
   assert.equal(h.notes.length, 1);
   assert.equal(h.mod.__internals.watcher.lastSequence, 1);
+  assert.equal(h.mod.__internals.watcher.pendingTitle, 1, 'hidden tab title count must not double-increment on retry');
 });
 
 test('noteHidden and NoticeStack use active English locale instead of hardcoded Chinese', (t) => {

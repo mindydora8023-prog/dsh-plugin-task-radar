@@ -61,12 +61,7 @@
     "save.unknown": "Save result is uncertain. Copy any unsaved edits before reopening settings to check.",
     "test.sending": "Sending test...",
     "test.error": "Test request failed.",
-    "test.unknown": "Test result is uncertain. Check notifications before trying again.",
-    "kind.turnStart": "Turn started",
-    "kind.finished": "Turn finished",
-    "kind.aborted": "Turn aborted",
-    "kind.error": "Turn error",
-    "kind.waiting": "Waiting for you"
+    "test.unknown": "Test result is uncertain. Check notifications before trying again."
   },
   "zh": {
     "nav.title": "任务雷达",
@@ -130,11 +125,6 @@
     "save.unknown": "保存结果未确定，请先复制保留未保存的修改，再重新打开设置核对。",
     "test.sending": "正在发送测试…",
     "test.error": "测试请求失败。",
-    "test.unknown": "测试结果未确定，请先核对通知再操作。",
-    "kind.turnStart": "开始运行",
-    "kind.finished": "已完成",
-    "kind.aborted": "已中止",
-    "kind.error": "出错",
-    "kind.waiting": "等待你选择"
+    "test.unknown": "测试结果未确定，请先核对通知再操作。"
   }
 }
